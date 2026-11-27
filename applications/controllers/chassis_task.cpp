@@ -3,6 +3,7 @@
 #include "data_interfaces/can/can.hpp"
 #include "data_interfaces/uart/uart_task.hpp"
 #include "tools/math_tools/math_tools.hpp"
+#include "tools/pid/pid.hpp"
 
 namespace
 {
@@ -81,9 +82,10 @@ extern "C" void control_task()
 
   constexpr float dt = lk_ctrl::CTRL_PERIOD_MS * 0.001f;
 
-  // 一次性转圈的输出端角度(度) = 圈数 × 360 / 总减速比(这样电机侧正好是 TURN_TURNS 圈)
-  const float turn_mhf9025 = lk_ctrl::TURN_TURNS * 360.0f / lk_mhf9025.ratio();
-  const float turn_mg4005 = lk_ctrl::TURN_TURNS * 360.0f / lk_mg4005.ratio();
+  // cmd_angle_increment 接收输出轴弧度，TURN_TURNS 按电机轴圈数计
+  constexpr float motor_angle_rad = lk_ctrl::TURN_TURNS * 2.0f * sp::SP_PI;
+  const float turn_mhf9025 = motor_angle_rad / lk_mhf9025.ratio();
+  const float turn_mg4005 = motor_angle_rad / lk_mg4005.ratio();
 
   uint32_t tick = 0;
   Mode last_mode = mode;  // 初值取当前值, 避免上电就打一次清零

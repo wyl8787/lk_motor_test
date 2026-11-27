@@ -79,7 +79,7 @@ void send_motor_mhf9025();
 void send_motor_mg4005();
 
 // -------------------- 单帧发送辅助 --------------------
-// 发送一帧指令: 数据域由电机对象按最近一次 cmd_* 的模式填充(默认力矩模式)
+// 按 USE_TORQUE_CONTROL 发送已缓存的力矩或速度指令
 void can_send(const sp::LK_Motor & motor);
 // 发送使能帧(0x88)
 void can_send_open(const sp::LK_Motor & motor);

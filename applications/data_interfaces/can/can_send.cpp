@@ -44,13 +44,17 @@ void can_start()
 
 void can_send(const sp::LK_Motor & motor)
 {
-  motor.write(fdcan3.tx_data);
+  if (lk_ctrl::USE_TORQUE_CONTROL) {
+    motor.write_torque(fdcan3.tx_data);
+  } else {
+    motor.write_velocity(fdcan3.tx_data);
+  }
   fdcan3.send(motor.tx_id);
 }
 
 void can_send_open(const sp::LK_Motor & motor)
 {
-  motor.write_open(fdcan3.tx_data);
+  motor.write_enable(fdcan3.tx_data);
   fdcan3.send(motor.tx_id);
 }
 

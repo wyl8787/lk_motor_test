@@ -10,18 +10,17 @@
 //   MHF9025: 电机ID = 1
 //   MG4005 : 电机ID = 2
 //
-// 构造参数: LK_Motor(电机ID, 型号, 额外加装的行星减速箱减速比, 是否多圈)
+// 构造参数: LK_Motor(电机ID, 型号, 是否多圈)，默认使用多圈角度
 //   电机ID: 1 ~ 32, 必须和电机里配置的 ID 一致(瓴控出厂默认 ID = 1, 可用上位机改)
 //   型号:   sp::LK_Motors::MHF9025 / sp::LK_Motors::MG4005
-//   减速比: 只填"额外加装"的行星减速箱; 型号自带的减速箱已包含在型号参数里
-//           总减速比 = 型号自带减速比 × 该值
+//   减速比由型号确定，可通过 ratio() 读取
 //   输出端量: angle[rad] / speed[rad/s] / torque[N·m] / current[A](电机侧)
 
 // MHF9025: 直驱(无减速箱), 19位编码器, 堵转 5.8N·m / 6.9A
-inline sp::LK_Motor lk_mhf9025(1, sp::LK_Motors::MHF9025, 1.0f);
+inline sp::LK_Motor lk_mhf9025(1, sp::LK_Motors::MHF9025);
 
 // MG4005: 4005 电机 + 自带 10:1 行星减速箱, 输出端堵转 2.5N·m / 4A
-inline sp::LK_Motor lk_mg4005(2, sp::LK_Motors::MG4005, 1.0f);
+inline sp::LK_Motor lk_mg4005(2, sp::LK_Motors::MG4005);
 
 // -------------------- 反馈帧计数 --------------------
 // 用于确认两个电机都在同一条总线上正常应答(在 can_recv.cpp 的中断里累加)
@@ -43,8 +42,8 @@ constexpr bool USE_TORQUE_CONTROL = 1;
 
 // ---------------------------- 匀速状态 ----------------------------
 // 目标转速(输出端), 单位: rad/s
-constexpr float RUN_SPEED_MHF9025 = 13.0f;  // 额定 130rpm = 13.6 rad/s
-constexpr float RUN_SPEED_MG4005 = 20.0f;   // 输出端额定 253rpm = 26.5 rad/s
+constexpr float RUN_SPEED_MHF9025 = 5.0f;  // 额定 130rpm = 13.6 rad/s
+constexpr float RUN_SPEED_MG4005 = 5.0f;   // 输出端额定 253rpm = 26.5 rad/s
 
 // ---------------------------- 一次性转圈(核对编码器位宽) ----------------------------
 // 左拨杆打到上档 -> 电机转这么多圈, 然后保持不动(可以反复打下来再打上去重测)
@@ -58,7 +57,7 @@ constexpr float TURN_TURNS = 1.0f;
 // 直接填这里的值即可(输出端, N·m):
 //   1) 力矩环: 把上面的 USE_TORQUE_CONTROL 改成 true, 匀速状态就会下发 torque_set_xxx
 //   2) 也可以运行时改(例如调试器里改): lk_ctrl::torque_set_mhf9025 = 0.5f;
-// 上限由 LK_Motor 内部按型号峰值电流限幅(MHF9025 2.79N·m / MG4005 输出端 1N·m)
+// LK_Motor 按型号的控制电流上限对指令限幅
 inline float torque_set_mhf9025 = 0.3f;
 inline float torque_set_mg4005 = 0.3f;
 }  // namespace lk_ctrl
